@@ -10,7 +10,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.core.config import settings
-from app.core.database import Base
+from app.core.database import Base, get_db_connect_args
 from app.models import (  # noqa: F401
     Driver,
     Fuel,
@@ -55,6 +55,7 @@ def run_migrations_online() -> None:
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args=get_db_connect_args(),
     )
 
     with connectable.connect() as connection:

@@ -13,10 +13,17 @@ from app.routers import (
     vehicles,
 )
 
+docs_url = None if settings.is_production else "/docs"
+redoc_url = None if settings.is_production else "/redoc"
+openapi_url = None if settings.is_production else "/openapi.json"
+
 app = FastAPI(
     title=settings.APP_NAME,
     version="0.1.0",
     description="Backend API for FleetSphere – Smart Fleet Management System",
+    docs_url=docs_url,
+    redoc_url=redoc_url,
+    openapi_url=openapi_url,
 )
 
 app.add_middleware(

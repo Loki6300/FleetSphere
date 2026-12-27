@@ -1,7 +1,15 @@
 import axios from 'axios';
 
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+
+if (import.meta.env.PROD && !configuredApiBaseUrl) {
+  throw new Error(
+    'FleetSphere configuration error: VITE_API_BASE_URL is required in production builds.'
+  );
+}
+
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+  configuredApiBaseUrl || 'http://localhost:8000/api';
 
 const TOKEN_STORAGE_KEY = 'fleetsphere_access_token';
 

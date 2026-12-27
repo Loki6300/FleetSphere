@@ -70,3 +70,41 @@ Build and lint:
 npm run build
 npm run lint
 ```
+
+## Project Structure
+
+```text
+FleetSphere/
+├── src/                    # React + Vite frontend (components, services, data, utils)
+├── public/                 # Static assets
+├── backend/
+│   ├── app/
+│   │   ├── core/           # Config, SQLAlchemy engine, JWT security, RBAC dependencies
+│   │   ├── models/         # SQLAlchemy ORM models
+│   │   ├── schemas/        # Pydantic request/response schemas
+│   │   ├── routers/        # FastAPI route modules
+│   │   ├── services/       # Shared backend service helpers
+│   │   ├── utils/          # Utilities & dev-only seed script
+│   │   └── main.py         # FastAPI app entrypoint & CORS configuration
+│   ├── alembic/            # Database migration environment & versions
+│   ├── alembic.ini
+│   ├── requirements.txt
+│   └── .env.example
+├── .env.example
+├── package.json
+└── vite.config.js
+```
+
+## Security Guidance
+
+- Keep all real database credentials, `SECRET_KEY`, and environment-specific secrets in local `.env` / `backend/.env` files (never commit them; `.gitignore` excludes `.env`, `backend/.env`, `backend/venv/`, `node_modules/`, and `dist/`).
+- Only placeholder templates should exist in `.env.example` and `backend/.env.example`.
+- In production (`APP_ENV=production`), `/docs`, `/redoc`, and `/openapi.json` are disabled automatically, `VITE_API_BASE_URL` is required at build time, and database TLS (`DB_SSL_ENABLED=True`) enforces `CERT_REQUIRED` and hostname verification.
+
+## Production Deployment Overview
+
+FleetSphere is structured for separated frontend, backend, and managed MySQL hosting (deployment itself is configured per environment):
+
+- **Frontend (Vercel):** Deploy from repository root using `npm run build` (output `dist/`) with `VITE_API_BASE_URL` set to the HTTPS backend `/api` URL.
+- **Backend (Render):** Deploy from `backend/` using `pip install -r requirements.txt` and `uvicorn app.main:app --host 0.0.0.0 --port $PORT` with health check `/health`, `APP_ENV=production`, `DEBUG=False`, `SECRET_KEY`, `DATABASE_URL`, and `BACKEND_CORS_ORIGINS`.
+- **Database (MySQL / Proposed TiDB Cloud Starter):** Run `alembic upgrade head` against the target database and enable `DB_SSL_ENABLED=True` (with optional `DB_SSL_CA` if a custom CA bundle is required).

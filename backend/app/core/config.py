@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     API_V1_PREFIX: str = "/api"
 
     DATABASE_URL: str
+    DB_SSL_ENABLED: bool = False
+    DB_SSL_CA: str | None = None
     SECRET_KEY: str
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     BACKEND_CORS_ORIGINS: str = "http://localhost:5173"
@@ -23,6 +25,10 @@ class Settings(BaseSettings):
         case_sensitive=True,
         extra="ignore",
     )
+
+    @property
+    def is_production(self) -> bool:
+        return self.APP_ENV.strip().lower() == "production"
 
     @property
     def cors_origins_list(self) -> list[str]:
